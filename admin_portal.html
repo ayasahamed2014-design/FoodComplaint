@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Portal - Complaint Management System</title>
+
+    <style>
+
+        /* --- Modern CSS Reset & Variable Definitions --- */
+
+        :root {
+
+            --primary: #2c3e50;
+
+            --primary-light: #34495e;
+
+            --accent: #3498db;
+
+            --bg-body: #f4f6f9;
+
+            --bg-card: #ffffff;
+
+            --text-main: #333333;
+
+            --text-muted: #7f8c8d;
+
+            --border-color: #e2e8f0;
+
+           
+
+            /* Status & Priority Colors */
+
+            --status-pending: #3498db;
+
+            --status-progress: #f39c12;
+
+            --status-resolved: #2ecc71;
+
+            --status-closed: #95a5a6;
+
+            --priority-high: #e74c3c;
+
+        }
+
+
+
+        * {
+
+            box-sizing: border-box;
+
+            margin: 0;
+
+            padding: 0;
+
+        }
+
+
+
+        body {
+
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+
+            background-color: var(--bg-body);
+
+            color: var(--text-main);
+
+            display: flex;
+
+            min-height: 100vh;
+
+        }
+
+
+
+        /* --- Layout Structure --- */
+
+        /* Left Sidebar Nav */
+
+        aside {
+
+            width: 260px;
+
+            background-color: var(--primary);
+
+            color: #fff;
+
+            padding: 2rem 1.5rem;
+
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 2rem;
+
+            position: fixed;
+
+            height: 100vh;
+
+        }
+
+
+
+        aside h1 {
+
+            font-size: 1.3rem;
+
+            font-weight: 600;
+
+            letter-spacing: 0.5px;
+
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+
+            padding-bottom: 1rem;
+
+        }
+
+
+
+        aside nav ul {
+
+            list-style: none;
+
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 0.5rem;
+
+        }
+
+
+
+        aside nav a {
+
+            color: #ecf0f1;
+
+            text-decoration: none;
+
+            padding: 0.75rem 1rem;
+
+            border-radius: 6px;
+
+            display: block;
+
+            transition: all 0.2s ease;
+
+        }
+
+
+
+        aside nav a:hover {
+
+            background-color: var(--primary-light);
+
+            color: #fff;
+
+        }
+
+
+
+        .logout-btn {
+
+            margin-top: auto;
+
+            background-color: rgba(231, 76, 60, 0.2);
+
+            color: #e74c3c !important;
+
+            font-weight: 600;
+
+            text-align: center;
+
+        }
+
+
+
+        .logout-btn:hover {
+
+            background-color: #e74c3c !important;
+
+            color: #fff !important;
+
+        }
+
+
+
+        /* Main Content Container */
+
+        main {
+
+            margin-left: 260px;
+
+            flex: 1;
+
+            padding: 2rem 3rem;
+
+            max-width: 1200px;
+
+        }
+
+
+
+        /* --- Typography & Elements --- */
+
+        section {
+
+            background: var(--bg-card);
+
+            padding: 2rem;
+
+            border-radius: 10px;
+
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+
+            margin-bottom: 2rem;
+
+        }
+
+
+
+        h2 {
+
+            font-size: 1.25rem;
+
+            color: var(--primary);
+
+            margin-bottom: 1.5rem;
+
+            font-weight: 600;
+
+        }
+
+
+
+        /* --- Component Styles --- */
+
+        /* Metrics Grid (Old Dashboard Table) */
+
+        .metrics-grid {
+
+            display: grid;
+
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+
+            gap: 1.25rem;
+
+            margin-bottom: 1rem;
+
+        }
+
+
+
+        .metric-card {
+
+            background: var(--bg-body);
+
+            padding: 1.5rem;
+
+            border-radius: 8px;
+
+            text-align: center;
+
+            border-left: 4px solid var(--primary-light);
+
+        }
+
+
+
+        .metric-card h3 {
+
+            font-size: 0.85rem;
+
+            text-transform: uppercase;
+
+            letter-spacing: 0.5px;
+
+            color: var(--text-muted);
+
+            margin-bottom: 0.5rem;
+
+        }
+
+
+
+        .metric-card .number {
+
+            font-size: 1.75rem;
+
+            font-weight: 700;
+
+            color: var(--primary);
+
+        }
+
+
+
+        /* Dynamic Border Accent Colors for Cards */
+
+        .card-total { border-left-color: var(--primary); }
+
+        .card-pending { border-left-color: var(--status-pending); }
+
+        .card-pending .number { color: var(--status-pending); }
+
+        .card-progress { border-left-color: var(--status-progress); }
+
+        .card-progress .number { color: var(--status-progress); }
+
+        .card-resolved { border-left-color: var(--status-resolved); }
+
+        .card-resolved .number { color: var(--status-resolved); }
+
+        .card-closed { border-left-color: var(--status-closed); }
+
+        .card-closed .number { color: var(--status-closed); }
+
+
+
+        /* Filter Controls Form */
+
+        .filter-bar {
+
+            display: flex;
+
+            flex-wrap: wrap;
+
+            gap: 1rem;
+
+            align-items: center;
+
+            margin-bottom: 1.5rem;
+
+            padding: 1rem;
+
+            background: var(--bg-body);
+
+            border-radius: 8px;
+
+        }
+
+
+
+        .filter-group {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 0.5rem;
+
+        }
+
+
+
+        .filter-bar label {
+
+            font-size: 0.9rem;
+
+            font-weight: 600;
+
+            color: var(--primary);
+
+        }
+
+
+
+        /* Inputs & Buttons */
+
+        select, input[type="date"], textarea {
+
+            padding: 0.6rem 0.9rem;
+
+            border: 1px solid var(--border-color);
+
+            border-radius: 6px;
+
+            background-color: #fff;
+
+            font-family: inherit;
+
+            font-size: 0.9rem;
+
+            color: var(--text-main);
+
+            outline: none;
+
+            transition: border-color 0.2s;
+
+        }
+
+
+
+        select:focus, input[type="date"]:focus, textarea:focus {
+
+            border-color: var(--accent);
+
+        }
+
+
+
+        button[type="submit"] {
+
+            background-color: var(--accent);
+
+            color: #fff;
+
+            border: none;
+
+            padding: 0.6rem 1.25rem;
+
+            font-weight: 600;
+
+            border-radius: 6px;
+
+            cursor: pointer;
+
+            transition: background 0.2s;
+
+        }
+
+
+
+        button[type="submit"]:hover {
+
+            background-color: #2980b9;
+
+        }
+
+
+
+        /* Data Tables */
+
+        .data-table {
+
+            width: 100%;
+
+            border-collapse: collapse;
+
+            text-align: left;
+
+            font-size: 0.95rem;
+
+        }
+
+
+
+        .data-table th, .data-table td {
+
+            padding: 1rem;
+
+            border-bottom: 1px solid var(--border-color);
+
+        }
+
+
+
+        .data-table th {
+
+            background-color: var(--bg-body);
+
+            color: var(--primary);
+
+            font-weight: 600;
+
+        }
+
+
+
+        .data-table tbody tr:hover {
+
+            background-color: rgba(0,0,0,0.01);
+
+        }
+
+
+
+        /* Status UI Badges */
+
+        .badge {
+
+            display: inline-block;
+
+            padding: 0.25rem 0.6rem;
+
+            border-radius: 50px;
+
+            font-size: 0.8rem;
+
+            font-weight: 600;
+
+            text-transform: capitalize;
+
+        }
+
+
+
+        .badge.pending { background: rgba(52, 152, 219, 0.15); color: var(--status-pending); }
+
+        .badge.in_progress { background: rgba(243, 156, 18, 0.15); color: var(--status-progress); }
+
+        .badge.resolved { background: rgba(46, 204, 113, 0.15); color: var(--status-resolved); }
+
+        .badge.closed { background: rgba(149, 165, 133, 0.15); color: var(--status-closed); }
+
+       
+
+        .badge.low { background: #e2e8f0; color: var(--text-main); }
+
+        .badge.medium { background: rgba(243, 156, 18, 0.15); color: var(--status-progress); }
+
+        .badge.high { background: rgba(231, 76, 60, 0.15); color: var(--priority-high); }
+
+
+
+        /* Action Panel Key-Value Layout */
+
+        .management-grid {
+
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 1.5rem;
+
+        }
+
+
+
+        .form-row {
+
+            display: grid;
+
+            grid-template-columns: 250px 1fr;
+
+            align-items: start;
+
+            gap: 1rem;
+
+            padding-bottom: 1.5rem;
+
+            border-bottom: 1px solid var(--border-color);
+
+        }
+
+
+
+        .form-row:last-of-type {
+
+            border-bottom: none;
+
+        }
+
+
+
+        .form-row label, .form-row .row-label {
+
+            font-weight: 600;
+
+            color: var(--primary);
+
+            margin-top: 0.25rem;
+
+        }
+
+
+
+        .meta-data p {
+
+            margin-bottom: 0.4rem;
+
+        }
+
+
+
+        .description-box {
+
+            background: var(--bg-body);
+
+            padding: 1rem;
+
+            border-radius: 6px;
+
+            border-left: 3px solid var(--border-color);
+
+            margin-top: 0.5rem;
+
+            font-style: italic;
+
+        }
+
+
+
+        /* File Upload Block */
+
+        .image-preview-box {
+
+            border: 2px dashed var(--border-color);
+
+            border-radius: 8px;
+
+            width: 220px;
+
+            padding: 1.5rem 1rem;
+
+            text-align: center;
+
+            background-color: var(--bg-body);
+
+        }
+
+
+
+        .image-preview-box a {
+
+            color: var(--accent);
+
+            text-decoration: none;
+
+            font-size: 0.85rem;
+
+            font-weight: 600;
+
+            display: block;
+
+            margin-top: 0.5rem;
+
+        }
+
+
+
+        /* Radio Options Styles */
+
+        .radio-group {
+
+            display: flex;
+
+            gap: 1.5rem;
+
+            align-items: center;
+
+            height: 38px;
+
+        }
+
+
+
+        .radio-group label {
+
+            font-weight: normal;
+
+            margin-left: 0.25rem;
+
+            cursor: pointer;
+
+        }
+
+
+
+        .action-footer {
+
+            display: flex;
+
+            justify-content: flex-end;
+
+            padding-top: 1rem;
+
+        }
+
+
+
+        /* Table Action Link */
+
+        .view-link {
+
+            color: var(--accent);
+
+            text-decoration: none;
+
+            font-weight: 600;
+
+        }
+
+        .view-link:hover {
+
+            text-decoration: underline;
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+
+
+    <aside>
+
+        <h1>Admin Control Panel</h1>
+
+        <nav>
+
+            <ul>
+
+                <li><a href="#admin-dashboard">Dashboard Overview</a></li>
+
+                <li><a href="#complaint-list-section">Master Complaint List</a></li>
+
+                <li><a href="#action-panel">Update Panel</a></li>
+
+                <li><a href="login_ portal.html" class="logout-btn">Logout</a></li>
+
+            </ul>
+
+        </nav>
+
+    </aside>
+
+
+
+    <main>
+
+
+
+        <section id="admin-dashboard">
+
+            <h2>Dashboard Overview</h2>
+
+            <div class="metrics-grid">
+
+                <div class="metric-card card-total">
+
+                    <h3>Total Complaints</h3>
+
+                    <div class="number">1,245</div>
+
+                </div>
+
+                <div class="metric-card card-pending">
+
+                    <h3>Pending</h3>
+
+                    <div class="number">15</div>
+
+                </div>
+
+                <div class="metric-card card-progress">
+
+                    <h3>In Progress</h3>
+
+                    <div class="number">28</div>
+
+                </div>
+
+                <div class="metric-card card-resolved">
+
+                    <h3>Resolved</h3>
+
+                    <div class="number">1,180</div>
+
+                </div>
+
+                <div class="metric-card card-closed">
+
+                    <h3>Closed</h3>
+
+                    <div class="number">22</div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <section id="complaint-list-section">
+
+            <h2>1. Master Complaint List</h2>
+
+           
+
+            <form action="/filter-complaints" method="GET" class="filter-bar">
+
+                <div class="filter-group">
+
+                    <label>Filter By:</label>
+
+                    <select name="filter_status">
+
+                        <option value="">All Statuses</option>
+
+                        <option value="pending">Pending</option>
+
+                        <option value="in_progress">In Progress</option>
+
+                        <option value="resolved">Resolved</option>
+
+                        <option value="closed">Closed</option>
+
+                    </select>
+
+                </div>
+
+
+
+                <div class="filter-group">
+
+                    <select name="filter_category">
+
+                        <option value="">All Categories</option>
+
+                        <option value="food_packaging">Food Packaging</option>
+
+                        <option value="delivery">Delivery</option>
+
+                        <option value="hygiene">Hygiene</option>
+
+                    </select>
+
+                </div>
+
+
+
+                <div class="filter-group">
+
+                    <label for="filter_date">Date:</label>
+
+                    <input type="date" id="filter_date" name="filter_date">
+
+                </div>
+
+
+
+                <button type="submit">Apply Filters</button>
+
+            </form>
+
+
+
+            <table class="data-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+
+                        <th>Customer</th>
+
+                        <th>Category</th>
+
+                        <th>Date</th>
+
+                        <th>Priority</th>
+
+                        <th>Status</th>
+
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr>
+
+                        <td><b>#CMP-9125</b></td>
+
+                        <td>John Doe</td>
+
+                        <td>Food Packaging</td>
+
+                        <td>2026-07-03</td>
+
+                        <td><span class="badge low">Low</span></td>
+
+                        <td><span class="badge pending">Pending</span></td>
+
+                        <td><a href="#action-panel" class="view-link">View & Manage</a></td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td><b>#CMP-9122</b></td>
+
+                        <td>Sarah Jenkins</td>
+
+                        <td>Hygiene</td>
+
+                        <td>2026-07-03</td>
+
+                        <td><span class="badge high">High</span></td>
+
+                        <td><span class="badge in_progress">In Progress</span></td>
+
+                        <td><a href="#action-panel" class="view-link">View & Manage</a></td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td><b>#CMP-9041</b></td>
+
+                        <td>Michael Smith</td>
+
+                        <td>Delivery</td>
+
+                        <td>2026-07-01</td>
+
+                        <td><span class="badge medium">Medium</span></td>
+
+                        <td><span class="badge resolved">Resolved</span></td>
+
+                        <td><a href="#action-panel" class="view-link">View & Manage</a></td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+
+
+        <section id="action-panel">
+
+            <h2>2 & 3. Complaint Management & Update Panel</h2>
+
+            <p style="margin-bottom: 1.5rem; color: var(--text-muted);">Currently reviewing: <b>Complaint #CMP-9125</b></p>
+
+
+
+            <form action="/update-complaint-endpoint" method="POST">
+
+                <input type="hidden" name="complaint_id" value="9125">
+
+
+
+                <div class="management-grid">
+
+                    <div class="form-row">
+
+                        <div class="row-label">Customer Details:</div>
+
+                        <div class="meta-data">
+
+                            <p style="font-weight: 600;">John Doe</p>
+
+                            <p><b>Email:</b> john.doe@example.com</p>
+
+                            <p><b>Phone:</b> 123-456-7890</p>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <div class="form-row">
+
+                        <div class="row-label">Complaint Information:</div>
+
+                        <div class="meta-data">
+
+                            <p><b>Category:</b> Food Packaging</p>
+
+                            <p><b>Date Filed:</b> 2026-07-03 10:15 AM</p>
+
+                            <div class="description-box">
+
+                                "The soup container was cracked and leaked inside the bag completely soaking everything else."
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <div class="form-row">
+
+                        <div class="row-label">Attached Photo:</div>
+
+                        <div>
+
+                            <div class="image-preview-box">
+
+                                <span style="color: var(--text-muted); font-size: 0.85rem;">[ image_preview.jpg ]</span>
+
+                                <a href="#" target="_blank">Click to open full size</a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <div class="form-row">
+
+                        <label for="update_status">3. Update Status:</label>
+
+                        <div>
+
+                            <select id="update_status" name="status" required style="min-width: 160px;">
+
+                                <option value="pending" selected>Pending</option>
+
+                                <option value="in_progress">In Progress</option>
+
+                                <option value="resolved">Resolved</option>
+
+                                <option value="closed">Closed</option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <div class="form-row">
+
+                        <div class="row-label">5. Modify Priority Level:</div>
+
+                        <div class="radio-group">
+
+                            <div>
+
+                                <input type="radio" id="low" name="priority" value="low" checked>
+
+                                <label for="low">Low</label>
+
+                            </div>
+
+                            <div>
+
+                                <input type="radio" id="medium" name="priority" value="medium">
+
+                                <label for="medium">Medium</label>
+
+                            </div>
+
+                            <div>
+
+                                <input type="radio" id="high" name="priority" value="high">
+
+                                <label for="high">High</label>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <div class="form-row">
+
+                        <label for="admin_remarks">
+
+                            4. Admin Response / Remarks:
+
+                            <br><small style="color: var(--priority-high); font-weight: normal;">(Visible to customer)</small>
+
+                        </label>
+
+                        <div>
+
+                            <textarea id="admin_remarks" name="admin_remarks" rows="5" style="width: 100%; max-width: 600px;" placeholder="Type your response here... The customer will see this message on their dashboard."></textarea>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <div class="action-footer">
+
+                        <button type="submit" style="padding: 0.75rem 2rem; font-size: 0.95rem;">Save and Update Complaint</button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+
+    </main>
+
+
+
+</body>
+
+</html>

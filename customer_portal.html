@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Portal - Complaint Management</title>
+    <style>
+        /* --- Design System Variables --- */
+        :root {
+            --primary: #0f172a;       /* Deep slate/navy */
+            --primary-light: #1e293b; /* Mid slate */
+            --accent: #0284c7;        /* Clean corporate blue */
+            --accent-hover: #0369a1;
+            --bg-body: #f8fafc;       /* Ultra-light background */
+            --bg-card: #ffffff;
+            --text-main: #334155;     /* Soft slate text */
+            --text-muted: #64748b;
+            --border-color: #cbd5e1;
+            
+            /* Status & Priority System Palettes */
+            --status-pending: #38bdf8;
+            --status-review: #f59e0b;
+            --status-resolved: #10b981;
+            --priority-high: #ef4444;
+        }
+
+        /* --- Global Reset & Base Elements --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            padding: 2.5rem 4rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            -webkit-font-smoothing: antialiased;
+            position: relative;
+        }
+
+        /* --- Modern Top Workspace Header --- */
+        header {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+            padding-bottom: 1.25rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            color: var(--primary);
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        header a {
+            color: #ef4444;
+            text-decoration: none;
+            font-weight: 600;
+            margin-left: 0.5rem;
+            transition: color 0.2s;
+        }
+
+        header a:hover {
+            color: #b91c1c;
+            text-decoration: underline;
+        }
+
+        /* --- Base Layout Sections --- */
+        section {
+            background: var(--bg-card);
+            padding: 2.25rem;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.03);
+            margin-bottom: 2.5rem;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        h2 {
+            font-size: 1.35rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        section > p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+        }
+
+        /* --- Clean Responsive Data Tables --- */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        .data-table th, .data-table td {
+            padding: 1.1rem 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .data-table th {
+            background-color: #f8fafc;
+            color: var(--primary-light);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .data-table tbody tr {
+            transition: background-color 0.2s;
+        }
+
+        .data-table tbody tr:hover {
+            background-color: #f1f5f9;
+        }
+
+        /* --- Micro-Badges for Status & Priority --- */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* Status Variant Alignments */
+        .badge.pending { background: #e0f2fe; color: #0369a1; }
+        .badge.review { background: #fef3c7; color: #b45309; }
+        .badge.resolved { background: #d1fae5; color: #065f46; }
+
+        /* Priority Variant Alignments */
+        .badge.low { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+        .badge.medium { background: #fff7ed; color: #ea580c; border: 1px solid #ffedd5; }
+        .badge.high { background: #fee2e2; color: #b91c1c; }
+
+        /* --- Clean Grid Form Structure Layouts --- */
+        .form-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .form-table td {
+            padding: 1rem 0;
+            border: none;
+            vertical-align: middle;
+        }
+
+        .form-table tr td:first-child {
+            width: 220px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* --- Input Fields & Interactive Components --- */
+        select, textarea, input[type="file"] {
+            padding: 0.65rem 1rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background-color: #ffffff;
+            font-family: inherit;
+            font-size: 0.9rem;
+            color: var(--text-main);
+            outline: none;
+            transition: all 0.2s ease-in-out;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        select:focus, textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+        }
+
+        /* Radio Options Configurations */
+        .radio-group {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            height: 40px;
+        }
+
+        .radio-group div {
+            display: flex;
+            align-items: center;
+        }
+
+        .radio-group input[type="radio"] {
+            accent-color: var(--accent);
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .radio-group label {
+            font-weight: 500;
+            margin-left: 0.5rem;
+            cursor: pointer;
+        }
+
+        /* File Upload Customization Details */
+        input[type="file"] {
+            padding: 0.5rem;
+            background: #f8fafc;
+            cursor: pointer;
+        }
+
+        .file-hint {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-top: 0.4rem;
+            display: block;
+        }
+
+        /* --- Action Buttons Panel --- */
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        button {
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        button[type="submit"] {
+            background-color: var(--accent);
+            color: #ffffff;
+            box-shadow: 0 1px 2px rgba(2, 132, 199, 0.2);
+        }
+
+        button[type="submit"]:hover {
+            background-color: var(--accent-hover);
+        }
+
+        button[type="reset"] {
+            background-color: #f1f5f9;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+
+        button[type="reset"]:hover {
+            background-color: #e2e8f0;
+            color: var(--primary);
+        }
+
+        /* --- Toast Banner Notification CSS --- */
+        .toast-notification {
+            display: none;
+            position: fixed;
+            top: 2rem;
+            background-color: var(--status-resolved);
+            color: white;
+            padding: 1rem 2.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            z-index: 1000;
+            animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes popIn {
+            from { transform: translateY(-40px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="submission-toast" class="toast-notification">Complaint is submitted successfully!</div>
+
+    <header>
+        <h1>Customer Portal</h1>
+        <p>Welcome back, <span style="font-weight: 600; color: var(--primary);">Customer!</span> | <a href="login_ portal.html">Logout</a></p>
+    </header>
+
+    <section id="dashboard">
+        <h2>1. Dashboard: Your Submitted Complaints</h2>
+        <p>Below is the history and real-time status of the complaints you have lodged.</p>
+        
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Complaint ID</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>Priority</th>
+                    <th>Date Submitted</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><b>#CMP-9041</b></td>
+                    <td>Delivery</td>
+                    <td>The rider arrived 45 minutes late and the food was cold.</td>
+                    <td><span class="badge medium">Medium</span></td>
+                    <td>2026-07-01</td>
+                    <td><span class="badge resolved">Resolved</span></td>
+                </tr>
+                <tr>
+                    <td><b>#CMP-9122</b></td>
+                    <td>Hygiene</td>
+                    <td>Found a hair strand inside the burger wrapping.</td>
+                    <td><span class="badge high">High</span></td>
+                    <td>2026-07-03</td>
+                    <td><span class="badge review">Under Review</span></td>
+                </tr>
+                <tr>
+                    <td><b>#CMP-9125</b></td>
+                    <td>Food Packaging</td>
+                    <td>The soup container was cracked and leaked inside the bag.</td>
+                    <td><span class="badge low">Low</span></td>
+                    <td>2026-07-03</td>
+                    <td><span class="badge pending">Pending</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section id="submit-complaint">
+        <h2>2. Submit a New Complaint</h2>
+        <p>Please provide the details of your issue below. Our team will review it as soon as possible.</p>
+
+        <form onsubmit="handleComplaintSubmit(event)">
+            <table class="form-table">
+                <tbody>
+                    <tr>
+                        <td><label for="category">Complaint Category:</label></td>
+                        <td>
+                            <select id="category" name="category" required>
+                                <option value="">-- Select a Category --</option>
+                                <option value="food_packaging">Food Packaging</option>
+                                <option value="delivery">Delivery</option>
+                                <option value="hygiene">Hygiene</option>
+                            </select>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td><label>Complaint Priority:</label></td>
+                        <td>
+                            <div class="radio-group">
+                                <div>
+                                    <input type="radio" id="low" name="priority" value="low" checked>
+                                    <label for="low">Low</label>
+                                </div>
+                                <div>
+                                    <input type="radio" id="medium" name="priority" value="medium">
+                                    <label for="medium">Medium</label>
+                                </div>
+                                <div>
+                                    <input type="radio" id="high" name="priority" value="high">
+                                    <label for="high">High</label>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="vertical-align: top; padding-top: 1.5rem;"><label for="description">Description:</label></td>
+                        <td>
+                            <textarea id="description" name="description" rows="6" required placeholder="Please describe your issue in detail here..."></textarea>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td><label for="photo">Upload Photo (Optional):</label></td>
+                        <td>
+                            <input type="file" id="photo" name="complaint_photo" accept="image/*">
+                            <span class="file-hint">Accepted formats: JPG, PNG. Max size: 5MB.</span>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td></td>
+                        <td>
+                            <div class="form-actions">
+                                <button type="submit">Submit Complaint</button>
+                                <button type="reset">Reset Form</button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </form>
+    </section>
+
+    <script>
+        function handleComplaintSubmit(event) {
+            // Prevent standard backend routing fallback 
+            event.preventDefault();
+            
+            // Target elements
+            const toast = document.getElementById('submission-toast');
+            
+            // Show alert dialog confirmation popup layout
+            toast.style.display = 'block';
+            
+            // Automatically clear or hide alert window frame after 4 seconds
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 4000);
+            
+            // Reset input values within form target interface safely
+            event.target.reset();
+        }
+    </script>
+</body>
+</html>
