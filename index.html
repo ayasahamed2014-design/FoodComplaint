@@ -1,0 +1,721 @@
+
+Conversation with Gemini
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Portal Gateway - Complaint Management System</title>
+
+    <style>
+
+        /* --- Design System Variables --- */
+
+        :root {
+
+            --primary: #0f172a;       /* Deep slate/navy */
+
+            --primary-light: #1e293b; /* Mid slate */
+
+            --accent: #0284c7;        /* Clean corporate blue */
+
+            --accent-hover: #0369a1;
+
+            --bg-body: #f8fafc;       /* Ultra-light background */
+
+            --bg-card: #ffffff;
+
+            --text-main: #334155;     /* Soft slate text */
+
+            --text-muted: #64748b;
+
+            --border-color: #cbd5e1;
+
+            --error-color: #ef4444;
+
+        }
+
+
+
+        /* --- Global Reset & Base Elements --- */
+
+        * {
+
+            box-sizing: border-box;
+
+            margin: 0;
+
+            padding: 0;
+
+        }
+
+
+
+        body {
+
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+            background-color: var(--bg-body);
+
+            color: var(--text-main);
+
+            min-height: 100vh;
+
+            display: flex;
+
+            flex-direction: column;
+
+            align-items: center;
+
+            justify-content: center;
+
+            padding: 2rem;
+
+            -webkit-font-smoothing: antialiased;
+
+        }
+
+
+
+        header {
+
+            text-align: center;
+
+            margin-bottom: 2rem;
+
+        }
+
+
+
+        header h1 {
+
+            font-size: 1.75rem;
+
+            color: var(--primary);
+
+            font-weight: 700;
+
+            letter-spacing: -0.5px;
+
+            margin-bottom: 0.5rem;
+
+        }
+
+
+
+        header p {
+
+            color: var(--text-muted);
+
+            font-size: 0.95rem;
+
+        }
+
+
+
+        /* --- Roles Overview Section --- */
+
+        #roles-info {
+
+            background-color: #ffffff;
+
+            padding: 1rem 1.5rem;
+
+            margin-bottom: 2rem;
+
+            border: 1px solid #e2e8f0;
+
+            border-radius: 8px;
+
+            max-width: 450px;
+
+            width: 100%;
+
+            text-align: center;
+
+            font-size: 0.85rem;
+
+            color: var(--text-muted);
+
+            line-height: 1.4;
+
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+
+        }
+
+
+
+        /* --- Simulated Navigation Tabs --- */
+
+        .tab-container {
+
+            margin-bottom: 2rem;
+
+            text-align: center;
+
+            display: flex;
+
+            gap: 0.5rem;
+
+            background: #e2e8f0;
+
+            padding: 0.35rem;
+
+            border-radius: 8px;
+
+            max-width: 450px;
+
+            width: 100%;
+
+        }
+
+
+
+        .tab-btn {
+
+            flex: 1;
+
+            background: transparent;
+
+            border: none;
+
+            padding: 0.6rem 1rem;
+
+            font-size: 0.9rem;
+
+            font-weight: 600;
+
+            color: var(--text-main);
+
+            cursor: pointer;
+
+            border-radius: 6px;
+
+            transition: all 0.2s ease;
+
+        }
+
+
+
+        .tab-btn.active {
+
+            background: #ffffff;
+
+            color: var(--primary);
+
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+
+        }
+
+
+
+        hr {
+
+            display: none; /* Removed ugly visual line break in favor of clean margins */
+
+        }
+
+
+
+        /* --- Refined Form Boxes --- */
+
+        .portal-form {
+
+            background: var(--bg-card);
+
+            padding: 2.25rem;
+
+            border-radius: 12px;
+
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03), 0 1px 3px rgba(0, 0, 0, 0.05);
+
+            border: 1px solid rgba(226, 232, 240, 0.8);
+
+            max-width: 450px;
+
+            width: 100%;
+
+            display: none; /* Controlled via script */
+
+        }
+
+
+
+        /* Rule to keep the active panel layout intact */
+
+        .portal-form.active {
+
+            display: block;
+
+        }
+
+
+
+        .portal-form h2 {
+
+            font-size: 1.35rem;
+
+            color: var(--primary);
+
+            margin-bottom: 1.5rem;
+
+            font-weight: 700;
+
+            letter-spacing: -0.3px;
+
+            text-align: center;
+
+        }
+
+
+
+        /* --- Clean Form Layout Tables --- */
+
+        table {
+
+            width: 100%;
+
+            border-collapse: collapse;
+
+        }
+
+
+
+        td {
+
+            padding: 0.65rem 0;
+
+            vertical-align: middle;
+
+        }
+
+
+
+        td:first-child {
+
+            width: 100px;
+
+            font-size: 0.85rem;
+
+            font-weight: 600;
+
+            color: var(--primary-light);
+
+        }
+
+
+
+        /* --- Input Fields & Interactive Components --- */
+
+        input[type="text"],
+
+        input[type="email"],
+
+        input[type="password"] {
+
+            width: 100%;
+
+            padding: 0.65rem 1rem;
+
+            border: 1px solid #cbd5e1;
+
+            border-radius: 8px;
+
+            background-color: #ffffff;
+
+            font-family: inherit;
+
+            font-size: 0.9rem;
+
+            color: var(--text-main);
+
+            outline: none;
+
+            transition: all 0.2s ease-in-out;
+
+        }
+
+
+
+        input:focus {
+
+            border-color: var(--accent);
+
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+
+        }
+
+
+
+        /* Action Form Buttons */
+
+        button[type="submit"] {
+
+            width: 100%;
+
+            background-color: var(--accent);
+
+            color: #ffffff;
+
+            border: none;
+
+            padding: 0.75rem 1.5rem;
+
+            font-weight: 600;
+
+            font-size: 0.95rem;
+
+            border-radius: 8px;
+
+            cursor: pointer;
+
+            transition: all 0.2s;
+
+            box-shadow: 0 1px 2px rgba(2, 132, 199, 0.2);
+
+            margin-top: 0.5rem;
+
+        }
+
+
+
+        button[type="submit"]:hover {
+
+            background-color: var(--accent-hover);
+
+        }
+
+
+
+        .error-message {
+
+            color: var(--error-color);
+
+            font-size: 0.8rem;
+
+            margin-top: 0.5rem;
+
+            text-align: center;
+
+            display: none;
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+
+
+    <header>
+
+        <h1>Complaint Management System</h1>
+
+        <p>Access your user gateway account panel</p>
+
+    </header>
+
+
+
+    <section id="roles-info">
+
+        <strong>System Notice:</strong> Use the navigation bar below to toggle active authentication interfaces between registering actions or switching clearance profiles.
+
+    </section>
+
+
+
+    <div class="tab-container">
+
+        <button class="tab-btn active" onclick="switchTab('customer-login-box')">Customer Login</button>
+
+        <button class="tab-btn" onclick="switchTab('customer-register-box')">Register</button>
+
+        <button class="tab-btn" onclick="switchTab('admin-login-box')">Admin Login</button>
+
+    </div>
+
+
+
+    <div id="customer-login-box" class="portal-form active">
+
+        <h2>Customer Login</h2>
+
+        <form onsubmit="return validateCustomer(event)">
+
+            <table>
+
+                <tbody>
+
+                    <tr>
+
+                        <td><label for="cust-email">Email:</label></td>
+
+                        <td><input type="email" id="cust-email" required placeholder="name@example.com"></td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td><label for="cust-pass">Password:</label></td>
+
+                        <td><input type="password" id="cust-pass" required placeholder="••••••••"></td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td></td>
+
+                        <td>
+
+                            <button type="submit">Log In as Customer</button>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+            <div id="cust-error" class="error-message">Invalid customer credentials.</div>
+
+        </form>
+
+    </div>
+
+
+
+    <div id="customer-register-box" class="portal-form">
+
+        <h2>Customer Registration</h2>
+
+        <form onsubmit="return handleRegistration(event)">
+
+            <table>
+
+                <tbody>
+
+                    <tr>
+
+                        <td><label for="reg-name">Full Name:</label></td>
+
+                        <td><input type="text" id="reg-name" required placeholder="John Doe"></td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td><label for="reg-email">Email:</label></td>
+
+                        <td><input type="email" id="reg-email" required placeholder="name@example.com"></td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td><label for="reg-pass">Password:</label></td>
+
+                        <td><input type="password" id="reg-pass" required placeholder="Create password"></td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td></td>
+
+                        <td>
+
+                            <button type="submit">Create Account</button>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </form>
+
+    </div>
+
+
+
+    <div id="admin-login-box" class="portal-form">
+
+        <h2>Admin Portal Login</h2>
+
+        <form onsubmit="return validateAdmin(event)">
+
+            <table>
+
+                <tbody>
+
+                    <tr>
+
+                        <td><label for="admin-user">Username:</label></td>
+
+                        <td><input type="text" id="admin-user" required placeholder="admin_username"></td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td><label for="admin-pass">Password:</label></td>
+
+                        <td><input type="password" id="admin-pass" required placeholder="••••••••"></td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td></td>
+
+                        <td>
+
+                            <button type="submit">Log In as Administrator</button>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+            <div id="admin-error" class="error-message">Access denied. Invalid system credentials.</div>
+
+        </form>
+
+    </div>
+
+
+
+    <script>
+
+        // Simulated Switch Tab Handling Layout
+
+        function switchTab(boxId) {
+
+            // Hide all boxes
+
+            document.querySelectorAll('.portal-form').forEach(box => {
+
+                box.classList.remove('active');
+
+            });
+
+            // Remove active style state from tabs
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+
+                btn.classList.remove('active');
+
+            });
+
+
+
+            // Show selected entry box
+
+            document.getElementById(boxId).classList.add('active');
+
+           
+
+            // Set active button tab style state
+
+            event.currentTarget.classList.add('active');
+
+        }
+
+
+
+        // Mock Validation Routing Logic
+
+        function validateCustomer(event) {
+
+            event.preventDefault();
+
+            const email = document.getElementById('cust-email').value;
+
+            const pass = document.getElementById('cust-pass').value;
+
+
+
+            // Simple demo credential logic rule: bypass if fields contain standard content
+
+            if (email && pass.length >= 4) {
+
+                window.location.href = "customer_portal.html";
+
+                return true;
+
+            } else {
+
+                document.getElementById('cust-error').style.display = 'block';
+
+                return false;
+
+            }
+
+        }
+
+
+
+        function validateAdmin(event) {
+
+            event.preventDefault();
+
+            const user = document.getElementById('admin-user').value;
+
+            const pass = document.getElementById('admin-pass').value;
+
+
+
+            // Simple admin gateway login bypass constraint demo
+
+            if (user === "admin" && pass === "password") {
+
+                window.location.href = "admin_dashboard.html";
+
+                return true;
+
+            } else {
+
+                document.getElementById('admin-error').style.display = 'block';
+
+                return false;
+
+            }
+
+        }
+
+
+
+        function handleRegistration(event) {
+
+            event.preventDefault();
+
+            alert("Registration successful! Switching to login option.");
+
+            switchTab('customer-login-box');
+
+            // Sync up matching target button highlighted states manually
+
+            document.querySelectorAll('.tab-btn')[0].click();
+
+        }
+
+    </script>
+
+</body>
+
+</html> 
